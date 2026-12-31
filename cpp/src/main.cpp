@@ -44,6 +44,15 @@ int main() {
         std::cout << "Solution (Gauss-Seidel, " << it_gs << " itérations) : ";
         linalg::printVector(x_gs);
 
+        auto x_gj = linalg::gaussJordan(A, b);
+        std::cout << "Solution (Gauss-Jordan)         : ";
+        linalg::printVector(x_gj);
+
+        auto [eigenval, eigenvec] = linalg::powerIteration(A_sym);
+        std::cout << "Valeur propre dominante         : " << eigenval << "\n";
+        std::cout << "Vecteur propre associé          : ";
+        linalg::printVector(eigenvec);
+
     } catch (const std::exception& e) {
         std::cerr << "Erreur : " << e.what() << "\n";
     }

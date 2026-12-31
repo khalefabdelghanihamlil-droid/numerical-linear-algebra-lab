@@ -59,6 +59,104 @@ Vector gaussianElimination(Matrix A, Vector b) {
     return x;
 }
 
+Vector gaussJordan(Matrix A, Vector b) {
+    validateSystem(A, b);
+    int n = b.size();
+    Matrix Ab(n, Vector(n + 1));
+    for (int i = 0; i < n; ++i) {
+        for (int j = 0; j < n; ++j) Ab[i][j] = A[i][j];
+        Ab[i][n] = b[i];
+    }
+
+    for (int i = 0; i < n; ++i) {
+        int maxRow = i;
+        for (int k = i + 1; k < n; ++k) {
+            if (std::abs(Ab[k][i]) > std::abs(Ab[maxRow][i])) {
+                maxRow = k;
+            }
+        }
+
+        if (std::abs(Ab[maxRow][i]) < 1e-12) {
+            throw std::runtime_error("Matrice singulière");
+        }
+
+        if (maxRow != i) {
+            std::swap(Ab[i], Ab[maxRow]);
+        }
+
+        double pivot = Ab[i][i];
+        for (int k = i; k <= n; ++k) {
+            Ab[i][k] /= pivot;
+        }
+
+        for (int j = 0; j < n; ++j) {
+            if (j != i) {
+                double factor = Ab[j][i];
+                for (int k = i; k <= n; ++k) {
+                    Ab[j][k] -= factor * Ab[i][k];
+                }
+            }
+        }
+    }
+
+    Vector x(n);
+    for (int i = 0; i < n; ++i) {
+        x[i] = Ab[i][n];
+    }
+    return x;
+}
+
+std::pair<double, Vector> powerIteration(const Matrix& A, int maxIter, double tol) {
+    validateSquareMatrix(A);
+    int n = A.size();
+    Vector x(n, 1.0);
+    double norm = 0.0;
+    for (double val : x) norm += val * val;
+    norm = std::sqrt(norm);
+    for (double& val : x) val /= norm;
+
+    double eigenvalue = 0.0;
+
+    for (int iter = 0; iter < maxIter; ++iter) {
+        Vector y(n, 0.0);
+        for (int i = 0; i < n; ++i) {
+            for (int j = 0; j < n; ++j) {
+                y[i] += A[i][j] * x[j];
+            }
+        }
+
+        double newEigenvalue = 0.0;
+        double xNorm = 0.0;
+        for (int i = 0; i < n; ++i) {
+            newEigenvalue += x[i] * y[i];
+            xNorm += y[i] * y[i];
+        }
+        xNorm = std::sqrt(xNorm);
+
+        if (xNorm < 1e-12) {
+            throw std::runtime_error("Zero vector in power iteration");
+        }
+
+        Vector xNew(n);
+        for (int i = 0; i < n; ++i) {
+            xNew[i] = y[i] / xNorm;
+        }
+
+        double diff = 0.0;
+        for (int i = 0; i < n; ++i) {
+            diff = std::max(diff, std::abs(xNew[i] - x[i]));
+        }
+
+        x = xNew;
+        eigenvalue = newEigenvalue;
+
+        if (diff < tol) {
+            return {eigenvalue, x};
+        }
+    }
+    return {eigenvalue, x};
+}
+
 std::pair<Matrix, Matrix> luDecomposition(const Matrix& A) {
     validateSquareMatrix(A);
     int n = A.size();

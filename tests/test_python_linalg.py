@@ -4,7 +4,8 @@ from python.direct_methods import (
     gaussian_elimination,
     gauss_jordan,
     solve_lu,
-    solve_cholesky
+    solve_cholesky,
+    power_iteration
 )
 from python.iterative_methods import jacobi, gauss_seidel
 from python.utils import residual_norm
@@ -79,3 +80,11 @@ def test_cholesky_non_spd():
     b = np.array([1.0, 1.0])
     with pytest.raises(ValueError):
         solve_cholesky(A, b)
+
+def test_power_iteration():
+    A = np.array([[4.0, 1.0], [1.0, 3.0]])
+    val, vec = power_iteration(A)
+    eigenvalues, eigenvectors = np.linalg.eig(A)
+    max_eig = np.max(np.abs(eigenvalues))
+    assert np.isclose(abs(val), max_eig, atol=1e-4)
+    assert np.allclose(np.abs(np.dot(A, vec)), abs(val) * np.abs(vec), atol=1e-4)

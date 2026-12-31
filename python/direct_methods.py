@@ -115,3 +115,26 @@ def solve_cholesky(A, b):
         x[i] = (y[i] - sum(L_t[i, j] * x[j] for j in range(i + 1, n))) / L_t[i, i]
 
     return x
+
+def power_iteration(A, max_iter=1000, tol=1e-6):
+    A = validate_square_matrix(A)
+    n = A.shape[0]
+    x = np.ones(n)
+    x = x / np.linalg.norm(x)
+
+    eigenvalue = 0.0
+    for _ in range(max_iter):
+        y = np.dot(A, x)
+        new_eigenvalue = np.dot(x, y)
+        y_norm = np.linalg.norm(y)
+        if y_norm < 1e-12:
+            raise ValueError("Zero vector in power iteration")
+        x_new = y / y_norm
+
+        if np.max(np.abs(x_new - x)) < tol:
+            return new_eigenvalue, x_new
+
+        x = x_new
+        eigenvalue = new_eigenvalue
+
+    return eigenvalue, x
